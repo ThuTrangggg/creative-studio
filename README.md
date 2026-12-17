@@ -1,4 +1,4 @@
-# Creative Studio · v1.1
+# Creative Studio · v2.0
 
 Editor creative game dùng chung, chạy trong trình duyệt Chrome/Edge với Three.js 0.170.0. Không cần backend, API AI, npm install hoặc paid render.
 
@@ -38,3 +38,24 @@ Không có backend hoặc proxy; request chỉ tới `https://api.github.com`. T
 Editor vẫn tải Three.js phiên bản pin từ CDN và cần WebGL. Chỉ nhập token read-only có phạm vi nhỏ và dùng bản editor do bạn kiểm soát. Nếu không dùng nữa, thu hồi token trên GitHub.
 
 Tính năng import trong phiên bản này không thay đổi quyền repo, không ghi vào repo game và không sync project lên cloud. Mở trang qua HTTPS (GitHub Pages) thay vì trực tiếp bằng file HTML.
+
+## v2.0 · Project JSON tham chiếu asset
+
+- **Lưu JSON nhẹ**: các asset nhập từ GitHub lưu `source: {type:"github", repo, ref, path, sha, size}` thay vì nội dung nhúng. Asset từ thiết bị vẫn được nhúng để không mất dữ liệu. Không có token trong project.
+- **Mở JSON**: v1 (nhúng) và v2 (tham chiếu hoặc nhúng) đều được đọc. Với file tham chiếu, editor hiển thị danh sách repo; chỉ nhập fine-grained token **Contents: Read-only** đúng repo nếu repo private. Dữ liệu tải trực tiếp từ API GitHub. Nếu có SHA, editor kiểm tra bytes khớp blob đã lưu; không thay asset bằng phiên bản khác âm thầm. Token bị xóa sau khi mở/hủy. Giới hạn 50 MB/file, 100 MB asset tải từ GitHub/lượt.
+- FBX: nếu chọn model và ảnh cùng tên trong một lượt import, ảnh trở thành texture thay vì plane. Trong JSON v2 có thể chỉ định `texture` (ID asset ảnh), `textures` (map tên material sang ID ảnh), và `textureFilter:"nearest"` cho palette. Các file dependency cũng được giữ khi lưu. Không hỗ trợ Unity prefab, shader/VAT hay Git LFS.
+- Thêm Cylinder, Ring, Rock, Ground ring, keyframe glow (emissive material), lọc đối tượng/track và marker theo thời gian. Built-in FBX clips có thể được chọn theo tên.
+- Project JSON có thể trao đổi riêng giữa AI và người dựng. Không commit JSON tham chiếu game private lên repo editor public.
+
+### Schema v2 (rút gọn)
+```json
+{
+  "version": 2, "name": "Creative", "duration": 5,
+  "settings": {"aspect":"9:16","background":"#263746","light":2.5,"ambient":1.35,"floor":true,"grid":false},
+  "camera":{"p":[0,3,5],"target":[0,0,0],"fov":38},
+  "cameraKeys":[], "markers":[{"t":2,"label":"Awakening"}],
+  "assets":{"pet":{"name":"pet.fbx","ext":"fbx","source":{"type":"github","repo":"owner/game","ref":"main","path":"Assets/pet.fbx"}}},
+  "objects":[{"uid":"pet1","name":"Pet","kind":"fbx","asset":"pet","base":{"p":[0,0,0],"r":[0,0,0],"s":[1,1,1],"color":null,"opacity":1,"glow":0,"clipName":"Idle"},"keys":[],"clip":0}]
+}
+```
+`p/r/s` are position, rotation (radians), scale. `keys` uses `{t,v}` with time in seconds and the same state shape as base. All asset references stay private in the project supplied by its owner.
