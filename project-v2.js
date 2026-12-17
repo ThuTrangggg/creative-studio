@@ -19,12 +19,25 @@ export function cleanSource(s){
   contentURL(s.repo,s.ref??'',s.path);
   return {type:'github',repo:s.repo,ref:s.ref??'',path:s.path,...(s.sha?{sha:s.sha.toLowerCase()}:{}),...(Number.isSafeInteger(s.size)&&s.size>=0?{size:s.size}:{})};
 }
+function cleanPose(v){
+  if(v==null)return {};
+  assert(isObj(v)&&Object.keys(v).length<=2048,'Pose không hợp lệ.');
+  const out={};
+  for(const [k,b] of Object.entries(v)){assert(/^(0|[1-9]\d{0,4})$/.test(k)&&isObj(b)&&vec(b.p)&&vec(b.s)&&b.s.every(x=>x>0)&&Array.isArray(b.q)&&b.q.length===4&&b.q.every(number)&&Math.abs(Math.hypot(...b.q)-1)<.001,'Bone transform không hợp lệ.');out[k]={p:b.p.slice(),q:b.q.slice(),s:b.s.slice()}}
+  return out;
+}
+function cleanMesh(edits){
+  if(edits==null)return [];
+  assert(Array.isArray(edits)&&edits.length<=256,'Mesh edits không hợp lệ.');
+  let total=0;const parts=new Set();
+  return edits.map(e=>{assert(isObj(e)&&Number.isInteger(e.part)&&e.part>=0&&!parts.has(e.part)&&Number.isInteger(e.count)&&e.count>0&&e.count<=2000000&&Array.isArray(e.d)&&e.d.length<=e.count,'Mesh không hợp lệ.');parts.add(e.part);total+=e.d.length;assert(total<=2000000,'Quá nhiều vertex chỉnh sửa.');const ids=new Set();return {part:e.part,count:e.count,d:e.d.map(row=>{assert(Array.isArray(row)&&row.length===4&&Number.isInteger(row[0])&&row[0]>=0&&row[0]<e.count&&!ids.has(row[0])&&row.slice(1).every(number),'Vertex delta không hợp lệ.');ids.add(row[0]);return row.slice()})}})
+}
 function cleanState(v){
   assert(isObj(v)&&vec(v.p)&&vec(v.r)&&vec(v.s)&&v.s.every(n=>n>0)&&v.s.every(n=>n<=1000),'Transform không hợp lệ.');
   assert(v.color==null||hex(v.color),'Màu không hợp lệ.');
   assert(v.opacity==null||number(v.opacity)&&v.opacity>=0&&v.opacity<=1,'Opacity không hợp lệ.');
   assert(v.glow==null||number(v.glow)&&v.glow>=0&&v.glow<=4,'Glow không hợp lệ.');
-  return {p:v.p.slice(),r:v.r.slice(),s:v.s.slice(),color:v.color??null,opacity:v.opacity??1,glow:v.glow??0,clipName:typeof v.clipName==='string'?v.clipName.slice(0,200):null};
+  return {p:v.p.slice(),r:v.r.slice(),s:v.s.slice(),color:v.color??null,opacity:v.opacity??1,glow:v.glow??0,clipName:typeof v.clipName==='string'?v.clipName.slice(0,200):null,pose:cleanPose(v.pose)};
 }
 function cleanCamera(v){assert(isObj(v)&&vec(v.p)&&vec(v.target)&&number(v.fov)&&v.fov>=10&&v.fov<=120,'Camera không hợp lệ.');return {p:v.p.slice(),target:v.target.slice(),fov:v.fov}}
 function cleanKeys(keys,duration,fn){
@@ -65,7 +78,7 @@ export function validateProject(p){
   for(const a of Object.values(assets))for(const id of depIds(a))assert(has(assets,id)&&IMG.includes(assets[id].ext),'Texture không có hoặc sai định dạng.');
   const objects=p.objects.map((o,i)=>{
     assert(isObj(o)&&typeof o.name==='string'&&(o.asset?typeof o.asset==='string'&&has(assets,o.asset):PRIMITIVES.includes(o.kind)),'Đối tượng không hợp lệ.');
-    return {uid:typeof o.uid==='string'?o.uid.slice(0,120):'object-'+i,kind:o.asset?assets[o.asset].ext:o.kind,name:o.name.slice(0,200),asset:o.asset||null,base:cleanState(o.base),keys:cleanKeys(o.keys,duration,cleanState),clip:Number.isInteger(o.clip)&&o.clip>=0?o.clip:0,...(typeof o.clipName==='string'?{clipName:o.clipName.slice(0,200)}:{})};
+    return {uid:typeof o.uid==='string'?o.uid.slice(0,120):'object-'+i,kind:o.asset?assets[o.asset].ext:o.kind,name:o.name.slice(0,200),asset:o.asset||null,base:cleanState(o.base),keys:cleanKeys(o.keys,duration,cleanState),meshEdits:cleanMesh(o.meshEdits),clip:Number.isInteger(o.clip)&&o.clip>=0?o.clip:0,...(typeof o.clipName==='string'?{clipName:o.clipName.slice(0,200)}:{})};
   });
   const keys=cleanKeys(p.cameraKeys,duration,cleanCamera),s=p.settings;
   const settings={aspect:['9:16','16:9','1:1'].includes(s.aspect)?s.aspect:'9:16',background:hex(s.background)?s.background:'#263746',light:number(s.light)?Math.max(0,Math.min(5,s.light)):2.5,ambient:number(s.ambient)?Math.max(0,Math.min(3,s.ambient)):1.35,floor:s.floor!==false,grid:s.grid!==false};
