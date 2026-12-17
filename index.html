@@ -42,6 +42,10 @@ dialog::backdrop{background:#05070bcc} .github-head{display:flex;justify-content
 </dialog>
 <script type="module">
 import {setupGitHubAssets} from './github-assets.js';
+setupGitHubAssets({importFiles:files=>window.studioAssetBridge?.importFiles(files),canImport:()=>!!window.studioAssetBridge?.canImport(),notify:t=>window.studioAssetBridge?.notify(t)});
+document.getElementById('githubImport').disabled=false;
+</script>
+<script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
@@ -120,12 +124,12 @@ for(let k of ['aspect','background','light','ambient','floor','grid'])$(k).addEv
 $('saveProject').onclick=save;$('newProject').onclick=()=>{if(!objects.length||confirm('Tạo project mới? Hãy lưu bản hiện tại trước.'))reset()};
 $('openProject').onclick=()=>$('json').click();$('json').onchange=e=>{openProject(e.target.files[0]);e.target.value=''};$('export').onclick=exportVideo;
 renderer.domElement.addEventListener('pointerdown',e=>{if(recording||gizmo.dragging||e.button!==0)return;let start=[e.clientX,e.clientY];const up=f=>{if(Math.hypot(f.clientX-start[0],f.clientY-start[1])>4)return;let rect=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((f.clientX-rect.left)/rect.width*2-1,1-(f.clientY-rect.top)/rect.height*2),camera);const hit=ray.intersectObjects(objects.map(o=>o.group),true)[0];if(hit){let root=hit.object;while(root.parent&&root.parent!==scene)root=root.parent;let o=objects.find(o=>o.group===root);if(o)select(o)}};renderer.domElement.addEventListener('pointerup',up,{once:true})});
-setupGitHubAssets({importFiles,canImport:()=>!busy&&!recording,notify:note});$('githubImport').disabled=false;
+window.studioAssetBridge={importFiles,canImport:()=>!busy&&!recording,notify:note};
 function tick(now){requestAnimationFrame(tick);if(recording)return;if(playing){const dt=Math.min((now-clock)/1000,.12);clock=now;seek(time+dt);if(time>=duration)stop()}orbit.update();renderer.render(scene,camera)}applySettings();select(primitive('sphere'));selected.name='Demo sphere';selected.keys=[{t:0,v:snapshot(selected)},{t:2,v:{...snapshot(selected),s:[1.8,1.8,1.8],color:'#39a780'}},{t:5,v:{...snapshot(selected),p:[0,.15,0],s:[1.8,1.8,1.8],color:'#39a780'}}];renderObjects();renderTracks();seek(0);note('Sẵn sàng · nhập model hoặc mở project JSON.');requestAnimationFrame(tick);
 </script>
 <script>
 window.addEventListener('unhandledrejection',e=>{const el=document.getElementById('status');if(el&&el.textContent.includes('Đang tải Three.js'))el.textContent='Không tải được editor. Kiểm tra Internet, WebGL và mở lại trang.'});
-window.addEventListener('error',()=>{const el=document.getElementById('status');if(el&&el.textContent.includes('Đang tải Three.js'))el.textContent='Không khởi động được editor. Kiểm tra Internet và WebGL.'},true);
+window.addEventListener('error',()=>{const el=document.getElementById('status');if(el&&el.textContent.includes('Đang tải Three.js'))el.textContent='Editor 3D không khởi động được. Trình duyệt cần WebGL; vẫn có thể duyệt GitHub.'},true);
 setTimeout(()=>{const el=document.getElementById('status');if(el&&el.textContent.includes('Đang tải Three.js'))el.textContent='Editor chưa tải xong. Kiểm tra kết nối mạng rồi thử tải lại trang.'},15000);
 </script>
 </body></html>
