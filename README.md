@@ -1,4 +1,4 @@
-# Creative Studio · v2.0
+# Creative Studio · v2.2
 
 Editor creative game dùng chung, chạy trong trình duyệt Chrome/Edge với Three.js 0.170.0. Không cần backend, API AI, npm install hoặc paid render.
 
@@ -66,3 +66,12 @@ Chọn vật thể rồi chọn chế độ ở thanh công cụ:
 - **Pose Rig**: dành cho GLB/FBX đã có xương. Chọn xương từ danh sách hoặc chạm vào điểm xương; chỉnh vị trí, xoay, scale, sau đó đặt keyframe. Nội suy quaternion giữa các pose.
 - **Sculpt**: brush Pull/Push/Smooth, bán kính theo kích thước mesh, cường độ. Kéo trên bề mặt để chỉnh, kéo ngoài model để xoay camera.
 - Undo/Redo (20 bước trong phiên) và reset mesh/pose. JSON v2 lưu delta vertex và pose; vẫn mở được JSON v1/v2 cũ. Dữ liệu gốc trên GitHub không bị sửa; mesh chỉnh độc lập giữa các bản sao. Thao tác mesh dùng tư thế nghỉ của rig, không thay đổi topology. Chưa có tạo rig mới, weight painting, extrude/remesh hoặc sculpt động theo keyframe.
+
+## v2.2 · Cloud Sync (không cần API AI)
+Repo web vẫn chỉ chứa code. Tạo riêng `ThuTrangggg/creative-studio-projects` **Private**, có README/nhánh mặc định; cấp cho connector GitHub quyền repo này. Trong GitHub tạo fine-grained PAT riêng cho repo project, Contents: Read and write, thời hạn ngắn; không dùng token repo game. Chỉ nhập token trong dialog Cloud Sync, không gửi qua chat. Token không được lưu sau khi tải lại tab.
+
+- Mở project trong Studio, bấm **Cloud Sync**, nhập ID project (ví dụ `mossling-awakening`) và token, **Kết nối**. Project mới: bấm **Lưu lên cloud**; auto sync định kỳ 15 giây khi tab hiện và editor rảnh. Các project cũ: duyệt rồi áp dụng bản cloud.
+- **Asset GitHub**: chỉ lưu tham chiếu hiện có và Git SHA (nếu có). Không ghi vào repo game. Nếu dùng asset từ thiết bị, tick cho phép lưu vào repo private: từng asset được lưu một lần ở `assets/<git-blob-sha>.<ext>`, tối đa 50 MB/file; JSON chỉ lưu tham chiếu. Từ chối đồng bộ khi repo không private.
+- **AI/ChatGPT**: đọc và cập nhật đúng `projects/<id>.json` qua GitHub connector. Format là Studio JSON v2, không chứa token hoặc blob nhúng; dùng SHA hiện tại khi update. Không sửa file asset. Thông báo cho người dùng tên project và thay đổi. Không tự động gọi AI, không API key/chi phí AI riêng.
+- **Xung đột**: kiểm tra SHA trước khi ghi; nếu AI hoặc tab khác cập nhật, auto sync dừng và hiển thị số object thêm/sửa/xóa. Áp dụng bản mới bằng nút duyệt, hoặc tải JSON local ra để giữ riêng. Hoàn tác bản cloud phục hồi cảnh local trong phiên và tắt auto; bấm Lưu để gửi lại. GitHub có commit history. Mở JSON khác/tạo project mới sẽ ngắt sync để tránh lưu nhầm.
+- Lần mở lại, có thể cần token read-only game nếu asset chưa được tải ở tab; token cloud không gửi đến repo game. Chưa hỗ trợ hợp nhất tự động hai bản xung đột, không sync khi tab ẩn hoặc đang playback/recording, không tự đồng bộ sau đóng tab. Giới hạn metadata 8 MB, tổng tải model tham chiếu 100 MB. Không có backend riêng.
