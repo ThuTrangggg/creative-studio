@@ -59,3 +59,10 @@ Tính năng import trong phiên bản này không thay đổi quyền repo, khô
 }
 ```
 `p/r/s` are position, rotation (radians), scale. `keys` uses `{t,v}` with time in seconds and the same state shape as base. All asset references stay private in the project supplied by its owner.
+
+### v2.1 — Model editing
+Chọn vật thể rồi chọn chế độ ở thanh công cụ:
+- **Edit Mesh**: chọn mesh part và Vertex/Edge/Face (tam giác); chạm bề mặt để chọn, dùng gizmo Di chuyển/Xoay/Scale hoặc dịch XYZ trực tiếp. Các đỉnh trùng vị trí được chỉnh cùng nhau để tránh nứt đường nối.
+- **Pose Rig**: dành cho GLB/FBX đã có xương. Chọn xương từ danh sách hoặc chạm vào điểm xương; chỉnh vị trí, xoay, scale, sau đó đặt keyframe. Nội suy quaternion giữa các pose.
+- **Sculpt**: brush Pull/Push/Smooth, bán kính theo kích thước mesh, cường độ. Kéo trên bề mặt để chỉnh, kéo ngoài model để xoay camera.
+- Undo/Redo (20 bước trong phiên) và reset mesh/pose. JSON v2 lưu delta vertex và pose; vẫn mở được JSON v1/v2 cũ. Dữ liệu gốc trên GitHub không bị sửa; mesh chỉnh độc lập giữa các bản sao. Thao tác mesh dùng tư thế nghỉ của rig, không thay đổi topology. Chưa có tạo rig mới, weight painting, extrude/remesh hoặc sculpt động theo keyframe.
