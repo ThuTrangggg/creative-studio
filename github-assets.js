@@ -121,7 +121,7 @@ export function setupGitHubAssets({importFiles, canImport, notify}) {
     const chosen=entries.filter(e=>selected.has(e.path));
     if(chosen.reduce((sum,e)=>sum+e.size,0)>MAX_BATCH){message('Chọn tối đa 100 MB mỗi lượt, 50 MB mỗi file.');return}
     const credential=tokenInput.value.trim();
-    const loc=current;lock(true);controller=new AbortController();const files=[],failures=[];
+    const loc=current;lock(true);controller=new AbortController();const files=[],sources=[],failures=[];
     try{
       for(const entry of chosen){
         message('Đang đọc '+entry.name+'…');
@@ -131,12 +131,13 @@ export function setupGitHubAssets({importFiles, canImport, notify}) {
           if(blob.size<1024&&(await blob.text()).startsWith('version https://git-lfs.github.com/spec/v1'))throw Error('File Git LFS chưa được hỗ trợ.');
           const ext=entry.name.split('.').pop().toLowerCase();
           files.push(new File([blob],entry.name,{type:mime[ext]}));
+          sources.push({type:'github',repo:loc.repo,ref:loc.ref,path:entry.path,sha:entry.sha,size:entry.size});
         }catch(e){if(e.name==='AbortError')throw e;failures.push(entry.name+': '+e.message)}
       }
       if(!controller.signal.aborted&&files.length){
         if(!canImport())throw Error('Editor đang bận. Thử lại sau.');
         message('Đang nạp asset vào cảnh…');
-        const info=await importFiles(files);
+        const info=await importFiles(files,sources);
         if(info?.failures)failures.push(...info.failures);
         message('Đã nhập '+(info?.imported??files.length)+' / '+chosen.length+' asset'+(failures.length?' · '+failures.join(' | '):'.'));
         notify('GitHub · đã nhập '+(info?.imported??files.length)+' / '+chosen.length+' asset.');
