@@ -41,7 +41,7 @@ dialog::backdrop{background:#05070bcc} .github-head{display:flex;justify-content
   <small>GLB có texture nhúng là tốt nhất. Tối đa 50 MB/file, 100 MB/lượt. Git LFS chưa hỗ trợ.</small>
 </dialog>
 <script type="module">
-import {setupGitHubAssets} from './github-assets.js';
+import {setupGitHubAssets} from './github-assets.js?v=1.1.2';
 setupGitHubAssets({importFiles:files=>window.studioAssetBridge?.importFiles(files),canImport:()=>!!window.studioAssetBridge?.canImport(),notify:t=>window.studioAssetBridge?.notify(t)});
 document.getElementById('githubImport').disabled=false;
 </script>
