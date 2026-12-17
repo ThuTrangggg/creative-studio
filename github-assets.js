@@ -61,7 +61,7 @@ export function setupGitHubAssets({importFiles, canImport, notify}) {
     working=on;
     for(const el of [repoInput, refInput, pathInput, tokenInput, browse, filter]) el.disabled=on;
     up.disabled=on||!current?.path;
-    importBtn.disabled=on||selected.size===0;
+    importBtn.disabled=on||selected.size===0||!canImport();
     for(const el of list.querySelectorAll('button,input'))el.disabled=on||el.dataset.oversize==='1';
   }
   function invalidate() {
@@ -78,7 +78,7 @@ export function setupGitHubAssets({importFiles, canImport, notify}) {
         btn.onclick=()=>browsePath(entry.path);line.append(btn);
       }else{
         const label=document.createElement('label');let cb=document.createElement('input');cb.type='checkbox';cb.checked=selected.has(entry.path);cb.dataset.oversize=entry.size>MAX_FILE?'1':'0';cb.disabled=working||entry.size>MAX_FILE;
-        cb.onchange=()=>{if(cb.checked)selected.add(entry.path);else selected.delete(entry.path);importBtn.disabled=!selected.size||working;importBtn.textContent='Nhập '+selected.size+' asset'};
+        cb.onchange=()=>{if(cb.checked)selected.add(entry.path);else selected.delete(entry.path);importBtn.disabled=!selected.size||working||!canImport();importBtn.textContent='Nhập '+selected.size+' asset'};
         const text=document.createElement('span');text.textContent=entry.name;
         const detail=document.createElement('small');detail.textContent=fileSize(entry.size)+(entry.size>MAX_FILE?' · vượt 50 MB':'');
         label.append(cb,text,detail);line.append(label);
@@ -88,7 +88,7 @@ export function setupGitHubAssets({importFiles, canImport, notify}) {
     if(!list.childElementCount){const empty=document.createElement('p');empty.className='hint';empty.textContent=current?'Không có asset/thư mục phù hợp.':'Chưa tải danh sách.';list.append(empty)}
     up.disabled=working||!current?.path;
     importBtn.textContent='Nhập '+selected.size+' asset';
-    importBtn.disabled=working||!selected.size;
+    importBtn.disabled=working||!selected.size||!canImport();
   }
   function location() {
     const parsed=parseGitHubLocation(repoInput.value);
@@ -112,7 +112,7 @@ export function setupGitHubAssets({importFiles, canImport, notify}) {
       entries=items.filter(e=>e.type==='dir'||e.type==='file'&&supported.test(e.name)).sort((a,b)=>Number(b.type==='dir')-Number(a.type==='dir')||a.name.localeCompare(b.name));
       if(!Array.isArray(result)&&entries[0]?.type==='file'&&entries[0].size<=MAX_FILE)selected.add(entries[0].path);
       filter.value='';render();
-      message(entries.length+' mục'+(items.length>=1000?' · GitHub chỉ trả tối đa 1.000 mục/thư mục.':'')+(Array.isArray(result)?'':' · link file trực tiếp'));
+      message((!canImport()?'Editor 3D chưa sẵn sàng · chỉ duyệt. ':'')+entries.length+' mục'+(items.length>=1000?' · GitHub chỉ trả tối đa 1.000 mục/thư mục.':'')+(Array.isArray(result)?'':' · link file trực tiếp'));
     }catch(e){if(e.name!=='AbortError')message(e.message);current=null;entries=[];selected.clear();render()}
     finally {controller=null;lock(false)}
   }
@@ -145,7 +145,8 @@ export function setupGitHubAssets({importFiles, canImport, notify}) {
     finally{controller=null;lock(false)}
   }
   open.onclick=()=>{
-    if(!canImport())return;
+    render();
+    if(!canImport())message('Editor 3D chưa sẵn sàng. Vẫn có thể duyệt asset.');
     if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
   };
   close.onclick=()=>{if(working){message('Đợi thao tác hiện tại hoàn tất trước khi đóng.');return} if(typeof dlg.close==='function')dlg.close();else {dlg.removeAttribute('open');clearCredential()}};
