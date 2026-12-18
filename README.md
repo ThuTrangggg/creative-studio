@@ -1,4 +1,4 @@
-# Creative Studio · v2.2
+# Creative Studio · v2.3
 
 Editor creative game dùng chung, chạy trong trình duyệt Chrome/Edge với Three.js 0.170.0. Không cần backend, API AI, npm install hoặc paid render.
 
@@ -75,3 +75,9 @@ Repo web vẫn chỉ chứa code. Tạo riêng `ThuTrangggg/creative-studio-proj
 - **AI/ChatGPT**: đọc và cập nhật đúng `projects/<id>.json` qua GitHub connector. Format là Studio JSON v2, không chứa token hoặc blob nhúng; dùng SHA hiện tại khi update. Không sửa file asset. Thông báo cho người dùng tên project và thay đổi. Không tự động gọi AI, không API key/chi phí AI riêng.
 - **Xung đột**: kiểm tra SHA trước khi ghi; nếu AI hoặc tab khác cập nhật, auto sync dừng và hiển thị số object thêm/sửa/xóa. Áp dụng bản mới bằng nút duyệt, hoặc tải JSON local ra để giữ riêng. Hoàn tác bản cloud phục hồi cảnh local trong phiên và tắt auto; bấm Lưu để gửi lại. GitHub có commit history. Mở JSON khác/tạo project mới sẽ ngắt sync để tránh lưu nhầm.
 - Lần mở lại, có thể cần token read-only game nếu asset chưa được tải ở tab; token cloud không gửi đến repo game. Chưa hỗ trợ hợp nhất tự động hai bản xung đột, không sync khi tab ẩn hoặc đang playback/recording, không tự đồng bộ sau đóng tab. Giới hạn metadata 8 MB, tổng tải model tham chiếu 100 MB. Không có backend riêng.
+
+## v2.3 · Dễ thao tác hơn
+- Undo / Redo ở thanh viewport, dùng chung 25 thao tác cho cả cảnh (thêm/xóa/nhân bản/import, transform, keyframe, tint, opacity, glow, môi trường, pose, mesh, sculpt). Ctrl/Cmd+Z hoàn tác; Ctrl/Cmd+Shift+Z hoặc Ctrl+Y làm lại. Nếu đang nhập trong ô text/number, ưu tiên hoàn tác của ô nhập; click viewport trước khi dùng undo scene.
+- Mỗi lần kéo gizmo hoặc brush là một thao tác. Lịch sử chỉ trong phiên và được reset khi mở/tạo project mới hoặc áp dụng bản cloud; Cloud Sync có Undo riêng cho bản cloud. Không hoàn tác thao tác orbit/zoom thuần tuý, xuất video hay ghi GitHub.
+- G/R/S chọn di chuyển/xoay/scale; F focus object; Space play/pause (khi không nhập liệu); Escape về Object. Hướng dẫn ngắn theo mode tại viewport.
+- Edit Mesh mặc định chọn mặt tam giác, có thể chạm trực tiếp vào bất kỳ mesh part nào của object đang chọn; Sculpt cũng tự chọn part khi bắt đầu stroke.
